@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente de Conclusiones Descriptivas — Educación Inicial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Modern Light Glass Topbar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Conclusiones Descriptivas</h1>
+            <p id="schoolSubtitle" class="subtitle">Sube tu archivo Excel para comenzar</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <nav class="step-nav hidden" id="mainStepNav" aria-label="Navegación principal">
+            <button class="nav-pill" data-view="fill" id="navFill">
+              <span class="step-num">1</span> Hojas de Evaluación
+            </button>
+            <button class="nav-pill" data-view="dashboard" id="navDashboard">
+              <span class="step-num">2</span> Dashboard y Reportes
+            </button>
+          </nav>
+
+          <button class="btn btn-outline btn-sm hidden" id="btnChangeExcel" title="Cargar otra base de datos Excel">
+            📂 Cambiar Excel
+          </button>
+          <button class="btn btn-demo" id="btnLoadDemo" title="Carga datos de ejemplo realistas para probar la aplicación">
+            ✨ Modo Demo
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Demo Active Banner -->
+    <div id="demoBanner" class="demo-banner hidden">
+      <div class="demo-banner-inner">
+        <span>✨ <strong>Modo Demo activo:</strong> estás visualizando calificaciones y conclusiones de ejemplo. Puedes editar cualquier celda o probar las descargas en Excel.</span>
+        <button class="btn btn-sm btn-outline" id="btnClearDemo">Limpiar datos demo</button>
+      </div>
+    </div>
+
+    <!-- Prefilled Excel Banner -->
+    <div id="prefilledBanner" class="prefilled-banner hidden">
+      <div class="demo-banner-inner">
+        <span id="prefilledMessage"></span>
+        <button class="btn btn-sm btn-outline" id="btnGoEditPrefilled">Ver / editar hojas</button>
+      </div>
+    </div>
+
+    <!-- Compact Single-Line School Metadata Strip (relevant fields from Generalidades) -->
+    <section class="meta-strip hidden" id="metaStrip"></section>
+
+    <!-- Main Container -->
+    <main class="main-container">
+      <!-- VIEW 0: UPLOAD EXCEL DATABASE -->
+      <section id="viewUpload" class="view">
+        <div class="upload-hero">
+          <span class="eyebrow">Base de datos dinámica</span>
+          <h2>Sube tu registro de notas en Excel</h2>
+          <p class="muted upload-lead">
+            La aplicación se adapta automáticamente a la cantidad de alumnos de tu aula.
+            Si el Excel está vacío, podrás llenar cada libro pantalla por pantalla como en Excel;
+            si ya viene lleno, generará los dashboards y el consolidado automáticamente.
+          </p>
+
+          <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Subir archivo Excel">
+            <input type="file" id="excelFileInput" accept=".xlsx" class="hidden" />
+            <div class="dropzone-icon">📄</div>
+            <h3>Arrastra tu archivo Excel (.xlsx) aquí</h3>
+            <p class="muted">o haz clic para seleccionarlo desde tu computadora</p>
+            <button type="button" class="btn btn-primary btn-lg" id="btnPickExcel">
+              Seleccionar archivo Excel
+            </button>
+            <p class="dropzone-note">
+              El formato lleno conservará exactamente el mismo nombre de tu archivo original.
+              Las celdas sin llenar se consideran <strong>No aplica</strong>.
+            </p>
+          </div>
+
+          <div id="uploadStatus" class="upload-status hidden"></div>
+
+          <div class="upload-secondary-actions">
+            <button class="btn btn-outline hidden" id="btnUseDefaultExcel">
+              📁 Usar plantilla local (<span id="defaultExcelName"></span>)
+            </button>
+            <button class="btn btn-demo" id="btnUploadDemo">
+              ✨ Probar con datos de demostración
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: SCREEN-BY-SCREEN EXCEL-STYLE SHEET EDITOR -->
+      <section id="viewFill" class="view hidden">
+        <!-- Sheet Navigator Tabs (All Books) -->
+        <div class="selected-sheets-bar" id="sheetNavBar"></div>
+
+        <!-- Active Sheet Header Card -->
+        <div class="editor-header-card">
+          <div class="editor-sheet-top">
+            <div class="editor-sheet-info">
+              <span class="sheet-code-badge" id="editorSheetCode"></span>
+              <div>
+                <h2 id="editorSheetFullName"></h2>
+                <p class="muted" id="editorSheetMeta"></p>
+              </div>
+            </div>
+            <div class="sheet-progress-pill" id="sheetProgressPill"></div>
+          </div>
+        </div>
+
+        <!-- Productivity Toolbar -->
+        <div class="editor-toolbar">
+          <div class="toolbar-left">
+            <input
+              type="search"
+              id="studentSearch"
+              class="search-input"
+              placeholder="Buscar estudiante por nombre o código..."
+            />
+          </div>
+          <div class="toolbar-right" id="quickFillBar">
+            <span class="toolbar-caption">Completar vacíos en</span>
+            <select id="bulkCompTarget" class="select-input select-sm"></select>
+            <button class="nl-chip nl-AD" data-bulk-nl="AD">AD</button>
+            <button class="nl-chip nl-A" data-bulk-nl="A">A</button>
+            <button class="nl-chip nl-B" data-bulk-nl="B">B</button>
+            <button class="nl-chip nl-C" data-bulk-nl="C">C</button>
+          </div>
+        </div>
+
+        <!-- Full Excel-Style Interactive Table -->
+        <div class="excel-table-wrap">
+          <table class="excel-table" id="editorTable">
+            <thead id="editorTableHead"></thead>
+            <tbody id="editorTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Sheet Legend (matching bottom legend in Excel) -->
+        <div class="sheet-legend-card" id="sheetLegendCard"></div>
+
+        <!-- Sticky Bottom Sheet-by-Sheet Footer -->
+        <div class="wizard-footer">
+          <button class="btn btn-outline" id="btnPrevSheet">← Hoja anterior</button>
+          <div class="wizard-status" id="wizardStatus"></div>
+          <button class="btn btn-primary btn-lg" id="btnNextSheet">Siguiente hoja →</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: UNIFIED DYNAMIC DASHBOARD, GRADE DRILL-DOWNS & REPORTS -->
+      <section id="viewDashboard" class="view hidden">
+        <div class="dashboard-hero">
+          <div class="view-header-copy">
+            <span class="eyebrow">Resultados y Reportes</span>
+            <h2>Dashboard de Niveles de Logro</h2>
+            <p class="muted">
+              Porcentajes calculados sobre calificaciones evaluadas (<strong>AD, A, B, C</strong>).
+              Haz clic en cualquier calificación de la tabla para ver su detalle desplegable.
+            </p>
+          </div>
+
+          <div class="export-panel">
+            <div class="docente-field">
+              <label for="docenteInput">Docente (para el Consolidado)</label>
+              <input
+                type="text"
+                id="docenteInput"
+                class="search-input input-sm"
+                placeholder="Ej. LINDA CAMPOS MEZA"
+              />
+            </div>
+            <div class="export-buttons">
+              <button class="btn btn-success btn-lg" id="btnDownloadFilled" title="Descarga el Excel base de datos lleno con el mismo nombre con el que fue ingresado">
+                ⬇ Excel Base Lleno (.xlsx)
+              </button>
+              <button class="btn btn-primary btn-lg" id="btnDownloadConsolidation" title="Descarga el formato de consolidación lleno en Word (.docx)">
+                📝 <span id="consolidationBtnLabel">CONSOLIDACIÓN DE EVALUACIÓN (.docx)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Mode Sub-Tabs -->
+        <div class="dash-subtabs" role="tablist">
+          <button class="dash-subtab active" id="tabDashAreas" data-dash-tab="areas">
+            📊 Por Área y Competencia
+          </button>
+          <button class="dash-subtab" id="tabDashStudents" data-dash-tab="students">
+            👩‍🎓 Análisis por Alumno (Transversal)
+          </button>
+        </div>
+
+        <!-- SUB-TAB 1: UNIFIED DYNAMIC AREA + COMPETENCY DASHBOARD -->
+        <div id="dashPanelAreas" class="dash-panel">
+          <!-- Special Glassmorphism Cascading Filter Bar -->
+          <div class="glass-filter-shell">
+            <div class="filter-panel glass-panel">
+              <div class="filter-group">
+                <label class="filter-label">Área (opción múltiple)</label>
+                <div class="multiselect" id="areaMultiselect">
+                  <button type="button" class="multiselect-trigger glass-input" id="areaMultiTrigger" aria-expanded="false">
+                    <span id="areaMultiLabel">Todas las áreas</span>
+                    <span class="chevron">▾</span>
+                  </button>
+                  <div class="multiselect-menu glass-dropdown hidden" id="areaMultiMenu">
+                    <div class="multiselect-actions">
+                      <button type="button" class="link-btn" id="btnAreasAll">Todas</button>
+                      <button type="button" class="link-btn" id="btnAreasNone">Ninguna</button>
+                    </div>
+                    <div class="multiselect-options" id="areaMultiOptions"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="filter-group filter-group-grow">
+                <label class="filter-label" for="dashCompFilter">Competencia (acorde al área seleccionada)</label>
+                <select id="dashCompFilter" class="select-input glass-input full-width"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic KPI Summary Cards -->
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <!-- Legend Bar -->
+          <div class="nl-legend-strip">
+            <span><i class="swatch sw-AD"></i> <strong>AD</strong> Logro destacado</span>
+            <span><i class="swatch sw-A"></i> <strong>A</strong> Logro esperado</span>
+            <span><i class="swatch sw-B"></i> <strong>B</strong> En proceso</span>
+            <span><i class="swatch sw-C"></i> <strong>C</strong> En inicio</span>
+            <span class="legend-right" id="dashCommentsStatus"></span>
+          </div>
+
+          <!-- Unified Dynamic Table with Clickable Grade Drill-downs -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3 id="dashTableTitle">Resultados por Área y Competencia</h3>
+              <span class="muted" id="dashFilterSummary"></span>
+            </div>
+            <div class="table-scroll">
+              <table class="dash-table" id="dashUnifiedTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: TRANSVERSAL STUDENT DASHBOARD -->
+        <div id="dashPanelStudents" class="dash-panel hidden">
+          <div class="glass-filter-shell">
+            <div class="filter-panel glass-panel">
+              <div class="filter-group filter-group-grow">
+                <label class="filter-label" for="dashStudentSearch">Buscar alumno</label>
+                <input
+                  type="search"
+                  id="dashStudentSearch"
+                  class="search-input glass-input full-width"
+                  placeholder="Filtrar por apellidos, nombres o código..."
+                />
+              </div>
+              <div class="filter-group">
+                <label class="filter-label" for="dashStudentSort">Ordenar por</label>
+                <select id="dashStudentSort" class="select-input glass-input">
+                  <option value="order">Orden del listado</option>
+                  <option value="ad_desc">Mayor % AD</option>
+                  <option value="a_desc">Mayor % A</option>
+                  <option value="bc_desc">Mayor % B + C (requiere apoyo)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3>Resumen transversal por alumno</h3>
+              <span class="muted">Haz clic en <strong>AD, A, B o C</strong> para ver las áreas con esa calificación, o en <strong>Ver todo</strong></span>
+            </div>
+            <div class="table-scroll">
+              <table class="dash-table" id="dashStudentsTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Utility Footer -->
+        <div class="dash-utility-bar">
+          <button class="btn btn-outline" id="btnBackToFill">← Volver a Hojas de Evaluación</button>
+          <button class="btn btn-danger-outline" id="btnResetDraft">Limpiar borrador guardado</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
