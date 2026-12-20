@@ -1,4 +1,8 @@
 import base64
+import json
+import os
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -19,11 +23,79 @@ PUBLIC_DIR = ROOT_DIR / "public"
 TEMPLATES_DIR = ROOT_DIR / "templates"
 DEMO_EXCEL_PATH = TEMPLATES_DIR / "BASE_DE_DATOS_DEMO.xlsx"
 
+HOLAPP_AUTH_URL = os.environ.get(
+    "HOLAPP_AUTH_URL",
+    "https://script.google.com/macros/s/AKfycbzgB1TmdRWzBOXQbNQid1QCQj6yNbRpO6KgX4Kvf7jhfBCw7_Dt_zW-Gs4XNikq9s3U0w/exec",
+)
+HOLAPP_APP_ID = os.environ.get("HOLAPP_APP_ID", "").strip()
+
 app = Flask(
     __name__,
     static_folder=str(PUBLIC_DIR),
     static_url_path="",
 )
+
+
+@app.route("/api/auth", methods=["POST"])
+def api_auth():
+    """Validate credentials against the HolApp GAS Access Manager."""
+    payload = request.get_json(silent=True) or {}
+    usuario = str(payload.get("usuario") or "").strip()
+    password = str(payload.get("password") or "")
+
+    if not usuario or not password:
+        return (
+            jsonify(
+                {
+                    "ok": False,
+                    "acceso": False,
+                    "mensaje": "Debe ingresar usuario y contraseña.",
+                }
+            ),
+            400,
+        )
+
+    gas_payload = {
+        "action": "auth",
+        "usuario": usuario,
+        "password": password,
+    }
+    if HOLAPP_APP_ID:
+        gas_payload["appId"] = HOLAPP_APP_ID
+
+    try:
+        req = urllib.request.Request(
+            HOLAPP_AUTH_URL,
+            data=json.dumps(gas_payload).encode("utf-8"),
+            headers={"Content-Type": "text/plain;charset=utf-8"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = resp.read().decode("utf-8")
+        result = json.loads(raw)
+        return jsonify(result), 200
+    except urllib.error.URLError as exc:
+        return (
+            jsonify(
+                {
+                    "ok": False,
+                    "acceso": False,
+                    "mensaje": f"No se pudo conectar con el servicio de validación HolApp: {exc.reason}",
+                }
+            ),
+            502,
+        )
+    except Exception as exc:
+        return (
+            jsonify(
+                {
+                    "ok": False,
+                    "acceso": False,
+                    "mensaje": f"Error al validar credenciales: {exc}",
+                }
+            ),
+            500,
+        )
 
 
 @app.route("/")

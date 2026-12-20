@@ -9,6 +9,267 @@
    ============================================================================ */
 
 const STORAGE_KEY = "asistente_conclusiones_online_v1";
+const AUTH_SESSION_KEY = "holapp_conclusiones_auth_v1";
+
+let appInitialized = false;
+
+// --- HolApp Interactive Particle Background (Tono Plomo) -------------------
+
+function initHolAppPlomoBackground() {
+  const canvas = document.getElementById("holapp-bg");
+  if (!canvas || canvas.dataset.init === "1") return;
+  canvas.dataset.init = "1";
+  const ctx = canvas.getContext("2d");
+  let width = 0;
+  let height = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pointer = { x: null, y: null, smoothX: null, smoothY: null, radius: 185 };
+  let nodes = [];
+
+  function NodeItem() {
+    this.x = Math.random() * width;
+    this.y = Math.random() * height;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.baseR = Math.random() * 1.8 + 1.0;
+    this.r = this.baseR;
+    this.alpha = Math.random() * 0.4 + 0.22;
+    this.color = Math.random() > 0.45 ? "#cbd5e1" : "#64748b";
+  }
+
+  NodeItem.prototype.update = function () {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > width) this.vx *= -1;
+    if (this.y < 0 || this.y > height) this.vy *= -1;
+    if (pointer.smoothX !== null && pointer.smoothY !== null) {
+      const dx = pointer.smoothX - this.x;
+      const dy = pointer.smoothY - this.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < pointer.radius && dist > 1) {
+        const force = (pointer.radius - dist) / pointer.radius;
+        this.x -= (dx / dist) * force * 1.9;
+        this.y -= (dy / dist) * force * 1.9;
+        this.r = this.baseR + force * 2.2;
+      } else {
+        this.r += (this.baseR - this.r) * 0.08;
+      }
+    }
+  };
+
+  NodeItem.prototype.draw = function () {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = this.alpha;
+    ctx.fill();
+  };
+
+  function setupCanvas() {
+    width = document.documentElement.clientWidth || window.innerWidth;
+    height = document.documentElement.clientHeight || window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(85, Math.max(36, Math.floor((width * height) / 15500)));
+    nodes = Array.from({ length: count }, () => new NodeItem());
+  }
+
+  function render() {
+    const gate = document.getElementById("loginGate");
+    if (!gate || gate.classList.contains("hidden")) {
+      requestAnimationFrame(render);
+      return;
+    }
+    ctx.clearRect(0, 0, width, height);
+    if (pointer.x !== null && pointer.y !== null) {
+      if (pointer.smoothX === null) {
+        pointer.smoothX = pointer.x;
+        pointer.smoothY = pointer.y;
+      } else {
+        pointer.smoothX += (pointer.x - pointer.smoothX) * 0.12;
+        pointer.smoothY += (pointer.y - pointer.smoothY) * 0.12;
+      }
+      const glow = ctx.createRadialGradient(
+        pointer.smoothX,
+        pointer.smoothY,
+        0,
+        pointer.smoothX,
+        pointer.smoothY,
+        260
+      );
+      glow.addColorStop(0, "rgba(203, 213, 225, 0.16)");
+      glow.addColorStop(0.5, "rgba(100, 116, 139, 0.07)");
+      glow.addColorStop(1, "rgba(11, 13, 17, 0)");
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      nodes[i].update();
+      nodes[i].draw();
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+        if (dist < 135) {
+          ctx.beginPath();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.globalAlpha = (1 - dist / 135) * 0.16;
+          ctx.lineWidth = 0.9;
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.stroke();
+        }
+      }
+      if (pointer.smoothX !== null && pointer.smoothY !== null) {
+        const pDist = Math.hypot(nodes[i].x - pointer.smoothX, nodes[i].y - pointer.smoothY);
+        if (pDist < 175) {
+          ctx.beginPath();
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.globalAlpha = (1 - pDist / 175) * 0.34;
+          ctx.lineWidth = 1.05;
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(pointer.smoothX, pointer.smoothY);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(render);
+  }
+
+  window.addEventListener("resize", setupCanvas);
+  window.addEventListener("mousemove", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  });
+  window.addEventListener("mouseleave", () => {
+    pointer.x = pointer.y = pointer.smoothX = pointer.smoothY = null;
+  });
+  setupCanvas();
+  render();
+}
+
+function getSavedAuthUser() {
+  try {
+    const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function enterAuthenticatedApp(userObj) {
+  try {
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(userObj));
+  } catch {
+    // ignore
+  }
+  document.body.classList.remove("login-locked");
+  $("loginGate").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  const displayName =
+    userObj.nombreCompleto || userObj.usuario || "Usuario";
+  $("userDisplayName").textContent = displayName;
+
+  if (!appInitialized) {
+    appInitialized = true;
+    initApp();
+  }
+}
+
+function logoutToLoginGate() {
+  try {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+  $("app").classList.add("hidden");
+  $("loginGate").classList.remove("hidden");
+  document.body.classList.add("login-locked");
+  $("loginPassword").value = "";
+  $("loginError").classList.add("hidden");
+  $("loginUsuario").focus();
+}
+
+function setupLoginGate() {
+  initHolAppPlomoBackground();
+
+  // Mouse-reactive specular glow on glass card
+  const card = $("loginForm");
+  card.addEventListener("mousemove", (e) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  });
+
+  // Show/hide password toggle
+  $("btnTogglePass").addEventListener("click", () => {
+    const inp = $("loginPassword");
+    inp.type = inp.type === "password" ? "text" : "password";
+  });
+
+  // Logout button
+  $("btnLogout").addEventListener("click", logoutToLoginGate);
+
+  // Form submit -> validate against HolApp GAS via /api/auth
+  card.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const usuario = $("loginUsuario").value.trim();
+    const password = $("loginPassword").value;
+    const errEl = $("loginError");
+    const btn = $("btnLoginSubmit");
+    const lbl = $("loginBtnLabel");
+    const spin = $("loginSpinner");
+
+    errEl.classList.add("hidden");
+    if (!usuario || !password) {
+      errEl.textContent = "Ingresa tu usuario y contraseña.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    lbl.textContent = "Validando...";
+    spin.classList.remove("hidden");
+
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario, password }),
+      });
+      const data = await res.json();
+
+      if (data && data.ok && data.acceso) {
+        enterAuthenticatedApp(data.usuario || { usuario });
+      } else {
+        errEl.textContent =
+          (data && data.mensaje) || "Usuario o contraseña incorrectos.";
+        errEl.classList.remove("hidden");
+      }
+    } catch {
+      errEl.textContent =
+        "No se pudo conectar con el servidor de autenticación. Inténtalo nuevamente.";
+      errEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      lbl.textContent = "Ingresar";
+      spin.classList.add("hidden");
+    }
+  });
+
+  const existing = getSavedAuthUser();
+  if (existing) {
+    enterAuthenticatedApp(existing);
+  } else {
+    $("loginUsuario").focus();
+  }
+}
 
 const state = {
   excelBase64: null,
@@ -1413,5 +1674,5 @@ document.addEventListener("DOMContentLoaded", () => {
     )
   );
 
-  initApp();
+  setupLoginGate();
 });

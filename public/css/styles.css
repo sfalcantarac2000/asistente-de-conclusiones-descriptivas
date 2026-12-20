@@ -12,11 +12,11 @@
   --text-secondary: #475569;
   --text-muted: #64748b;
 
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --dark: #0f172a;
-  --dark-hover: #1e293b;
+  --accent: #475569;
+  --accent-hover: #334155;
+  --accent-soft: #f1f5f9;
+  --dark: #1e293b;
+  --dark-hover: #334155;
 
   --success: #059669;
   --success-hover: #047857;
@@ -121,11 +121,11 @@ h1, h2, h3, h4 {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  background: linear-gradient(135deg, #475569, #1e293b);
   color: #ffffff;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 4px 12px rgba(30, 41, 59, 0.25);
   flex-shrink: 0;
 }
 
@@ -1211,7 +1211,7 @@ h1, h2, h3, h4 {
   width: 240px;
 }
 
-/* Special Glassmorphism for Dashboard Filters */
+/* Special Glassmorphism for Dashboard Filters (Tono Plomo) */
 .glass-filter-shell {
   position: relative;
   border-radius: 20px;
@@ -1219,12 +1219,12 @@ h1, h2, h3, h4 {
   margin-bottom: 24px;
   background: linear-gradient(
     135deg,
-    rgba(96, 165, 250, 0.35),
-    rgba(167, 139, 250, 0.28),
-    rgba(52, 211, 153, 0.3)
+    rgba(148, 163, 184, 0.42),
+    rgba(100, 116, 139, 0.3),
+    rgba(203, 213, 225, 0.48)
   );
   box-shadow:
-    0 12px 34px -8px rgba(37, 99, 235, 0.14),
+    0 12px 34px -8px rgba(30, 41, 59, 0.14),
     0 4px 14px rgba(15, 23, 42, 0.05);
 }
 
@@ -1233,12 +1233,12 @@ h1, h2, h3, h4 {
   border-radius: 18px;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.78),
-    rgba(241, 245, 255, 0.66)
+    rgba(255, 255, 255, 0.8),
+    rgba(241, 245, 249, 0.72)
   ) !important;
-  backdrop-filter: blur(20px) saturate(175%);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
-  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
 
@@ -1959,4 +1959,295 @@ h1, h2, h3, h4 {
   .wizard-footer {
     padding: 12px 16px;
   }
+}
+
+
+/* ============================================================================
+   HOLAPP LOGIN GATE — TONO PLOMO (Estilo HolApp adaptado a paleta plomo)
+   ============================================================================ */
+body.login-locked {
+  background-color: #0b0d11;
+  overflow-x: hidden;
+}
+
+.holapp-login-gate {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background-color: #0b0d11;
+  color: #ffffff;
+  font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+.holapp-login-gate::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(148, 163, 184, 0.24), transparent 68%),
+    radial-gradient(ellipse 60% 45% at 85% 95%, rgba(100, 116, 139, 0.16), transparent 65%),
+    linear-gradient(180deg, #171c26 0%, #0b0d11 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+#holapp-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.holapp-login-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo-stage {
+  width: clamp(200px, 28vw, 310px);
+  height: clamp(36px, 5vw, 56px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 8px 24px rgba(148, 163, 184, 0.28));
+  animation: logoFloat 4.2s ease-in-out infinite;
+  margin-bottom: clamp(18px, 3vh, 28px);
+}
+
+.logo-img {
+  width: 164%;
+  max-width: none;
+  height: auto;
+  display: block;
+  transform: translateY(0.6%);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.holapp-login-head {
+  margin-bottom: 22px;
+}
+
+.holapp-title {
+  margin: 0 0 8px;
+  font-family: "Montserrat", sans-serif;
+  font-size: clamp(1.18rem, 2.1vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+  background: linear-gradient(95deg, #ffffff 18%, #e2e8f0 62%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.holapp-subtitle {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.55;
+}
+
+.holapp-glass-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: rgba(24, 29, 39, 0.62);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  padding: clamp(24px, 3vw, 32px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+  overflow: hidden;
+  text-align: left;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.holapp-glass-card:hover {
+  border-color: rgba(203, 213, 225, 0.42);
+}
+
+.holapp-glass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(203, 213, 225, 0.14),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.holapp-glass-card:hover::after {
+  opacity: 1;
+}
+
+.holapp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.holapp-field label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+
+.holapp-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(11, 13, 17, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 2px 12px;
+  color: #94a3b8;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.holapp-input-wrap:focus-within {
+  border-color: rgba(203, 213, 225, 0.6);
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+}
+
+.holapp-input-wrap input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 11px 2px;
+}
+
+.holapp-eye-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease;
+}
+
+.holapp-eye-btn:hover {
+  color: #ffffff;
+}
+
+.holapp-btn-primary {
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px 22px;
+  border: 1px solid rgba(203, 213, 225, 0.25);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #334155 0%, #64748b 100%);
+  color: #ffffff;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.5);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease, background 0.22s ease;
+}
+
+.holapp-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #475569 0%, #94a3b8 100%);
+  box-shadow: 0 6px 24px rgba(100, 116, 139, 0.42);
+}
+
+.holapp-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.holapp-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(226, 232, 240, 0.25);
+  border-top-color: #e2e8f0;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+.holapp-alert-err {
+  margin-top: 14px;
+  padding: 12px 14px;
+  text-align: center;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* User Session Pill in Main App Topbar */
+.user-session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.btn-logout {
+  border: none;
+  background: #334155;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-logout:hover {
+  background: #1e293b;
 }
