@@ -162,7 +162,7 @@ function getSavedAuthUser() {
   }
 }
 
-function enterAuthenticatedApp(userObj) {
+function enterAuthenticatedApp(userObj, { skipInit = false } = {}) {
   try {
     sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(userObj));
   } catch {
@@ -176,7 +176,7 @@ function enterAuthenticatedApp(userObj) {
     userObj.nombreCompleto || userObj.usuario || "Usuario";
   $("userDisplayName").textContent = displayName;
 
-  if (!appInitialized) {
+  if (!appInitialized && !skipInit) {
     appInitialized = true;
     initApp();
   }
@@ -258,8 +258,46 @@ function setupLoginGate() {
       errEl.classList.remove("hidden");
     } finally {
       btn.disabled = false;
-      lbl.textContent = "Ingresar";
+      lbl.textContent = "Iniciar sesión";
       spin.classList.add("hidden");
+    }
+  });
+
+  // Direct Demo launch from Login Gate
+  $("btnLoginDemo").addEventListener("click", async () => {
+    const errEl = $("loginError");
+    const demoBtn = $("btnLoginDemo");
+    const demoLbl = $("loginDemoLabel");
+    const demoSpin = $("loginDemoSpinner");
+
+    errEl.classList.add("hidden");
+    demoBtn.disabled = true;
+    demoLbl.textContent = "Cargando Demo...";
+    demoSpin.classList.remove("hidden");
+
+    try {
+      const res = await fetch("/api/load-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "No se pudo cargar la versión Demo.");
+
+      appInitialized = true;
+      enterAuthenticatedApp(
+        { usuario: "demo", nombreCompleto: "Modo Demo", isDemoSession: true },
+        { skipInit: true }
+      );
+      hydrateFromServerState(data, { autoRoute: true, isDemo: true });
+      showToast("✨ Versión Demo desplegada. Explora las hojas o el Dashboard.");
+    } catch (err) {
+      errEl.textContent = err.message || "Error al iniciar el Modo Demo.";
+      errEl.classList.remove("hidden");
+    } finally {
+      demoBtn.disabled = false;
+      demoLbl.textContent = "✨ Demo";
+      demoSpin.classList.add("hidden");
     }
   });
 

@@ -2200,6 +2200,58 @@ body.login-locked {
   cursor: not-allowed;
 }
 
+.holapp-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.holapp-divider::before,
+.holapp-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(148, 163, 184, 0.22);
+}
+
+.holapp-btn-demo {
+  width: 100%;
+  padding: 12px 22px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  border-radius: 10px;
+  background: rgba(51, 65, 85, 0.34);
+  color: #e2e8f0;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.holapp-btn-demo:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(71, 85, 105, 0.52);
+  border-color: rgba(203, 213, 225, 0.58);
+  color: #ffffff;
+}
+
+.holapp-btn-demo:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .holapp-spinner {
   width: 16px;
   height: 16px;
